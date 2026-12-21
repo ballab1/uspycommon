@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: jenkins-slave
+  namespace: jenkins
+  labels:
+    jenkins-label: POD_LABEL
+spec:
+  hostAliases:
+  - ip: "10.3.1.10"
+    hostnames:
+    - "s3.ubuntu.home"
+  containers:
+    - name: jnlp
+      image: registry.ubuntu.home/alpine/jenkins/inbound-agent/3396.ve02b_5cde31b_2-5-alpine-jdk25:${BUILD_VERSION}
+      imagePullPolicy: Always
+      resources:
+        limits:
+          cpu: 1
+          memory: 1Gi
+        requests:
+          cpu: 1
+          memory: 1Gi
+      securityContext:
+          runAsUser: 1000
+      stdin: true
+      tty: true
+      volumeMounts:
+      - name: workspace-volume
+        mountPath: /home/jenkins/agent
+    - name: python
+      image:  registry.ubuntu.home/alpine/python/3.15.3-alpine3.24:${PYTHON_BUILD_VERSION}
+      imagePullPolicy: Always
+      command:
+        - cat
+      resources:
+        limits:
+          cpu: 400m
+          memory: 800Mi
+        requests:
+          cpu: 400m
+          memory: 800Mi
+      stdin: true
+      tty: true
+      volumeMounts:
+        - name: workspace-volume
+          mountPath: /app
+  volumes:
+    - name: workspace-volume
+      emptyDir: {}
